@@ -1,0 +1,58 @@
+version: "3.8"
+
+networks:
+  joomla-net:
+    driver: bridge
+
+services:
+
+  mariadb:
+    image: mariadb:10.11
+    container_name: mariadb
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: joomladb
+      MYSQL_USER: joomlauser
+      MYSQL_PASSWORD: joomlapassword
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - joomla-net
+
+  joomla:
+    image: joomla:latest
+    container_name: joomla
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    environment:
+      JOOMLA_DB_HOST: mariadb
+      JOOMLA_DB_USER: joomlauser
+      JOOMLA_DB_PASSWORD: joomlapassword
+      JOOMLA_DB_NAME: joomladb
+    volumes:
+      - joomla_data:/var/www/html
+    depends_on:
+      - mariadb
+    networks:
+      - joomla-net
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mariadb
+      PMA_USER: root
+      PMA_PASSWORD: rootpassword
+    depends_on:
+      - mariadb
+    networks:
+      - joomla-net
+
+volumes:
+  mariadb_data:
+  joomla_data:
